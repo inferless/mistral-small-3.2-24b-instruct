@@ -56,7 +56,7 @@ class InferlessPythonModel:
                 "type": "text",
                 "text": inputs.prompt,
             }]
-        if inputs.image_url is not None:
+        if inputs.image_url is not "None" and inputs.image_url.strip():
             print("inputs.image_url: ", inputs.image_url, flush=True)
             user_message.append({"type": "image_url", "image_url": {"url": inputs.image_url}})
         
