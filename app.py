@@ -55,10 +55,14 @@ class InferlessPythonModel:
             {
                 "type": "text",
                 "text": inputs.prompt,
-            }]
-        if inputs.image_url is not "None" and inputs.image_url.strip():
-            print("inputs.image_url: ", inputs.image_url, flush=True)
-            user_message.append({"type": "image_url", "image_url": {"url": inputs.image_url}})
+            },
+            {
+                "type": "image_url",
+                "image_url": {
+                    "url": inputs.image_url
+                }
+            }
+        ]
         
         messages = [
             {"role": "system", "content": self.SYSTEM_PROMPT},
@@ -70,47 +74,28 @@ class InferlessPythonModel:
         
         tokenized = self.tokenizer.encode_chat_completion(ChatCompletionRequest(messages=messages))
         
-        # Ensure all tensors are on the same device
         input_ids = torch.tensor([tokenized.tokens], device=self.device)
         attention_mask = torch.ones_like(input_ids).to(self.device)
         
-        # Handle images if present
-        if tokenized.images:
-            pixel_values = torch.tensor(tokenized.images[0], dtype=torch.bfloat16, device=self.device).unsqueeze(0)
-            image_sizes = torch.tensor([pixel_values.shape[-2:]], device=self.device)
-        else:
-            pixel_values = None
-            image_sizes = None
         
+        pixel_values = torch.tensor(tokenized.images[0], dtype=torch.bfloat16, device=self.device).unsqueeze(0)
+        image_sizes = torch.tensor([pixel_values.shape[-2:]], device=self.device)        
 
         with torch.no_grad():
-            if pixel_values is not None:
-                output = self.model.generate(
-                    input_ids=input_ids,
-                    attention_mask=attention_mask,
-                    pixel_values=pixel_values,
-                    image_sizes=image_sizes,
-                    max_new_tokens=inputs.max_tokens,
-                    temperature=inputs.temperature if inputs.do_sample else None,
-                    top_p=inputs.top_p if inputs.do_sample else None,
-                    top_k=inputs.top_k if inputs.do_sample else None,
-                    do_sample=inputs.do_sample,
-                    repetition_penalty=inputs.repetition_penalty,
-                    pad_token_id=self.tokenizer.pad_token_id if hasattr(self.tokenizer, 'pad_token_id') else None
-                )[0]
-            else:
-                # Handle text-only generation
-                output = self.model.generate(
-                    input_ids=input_ids,
-                    attention_mask=attention_mask,
-                    max_new_tokens=inputs.max_tokens,
-                    temperature=inputs.temperature if inputs.do_sample else None,
-                    top_p=inputs.top_p if inputs.do_sample else None,
-                    top_k=inputs.top_k if inputs.do_sample else None,
-                    do_sample=inputs.do_sample,
-                    repetition_penalty=inputs.repetition_penalty,
-                    pad_token_id=self.tokenizer.pad_token_id if hasattr(self.tokenizer, 'pad_token_id') else None
-                )[0]
+            output = self.model.generate(
+                input_ids=input_ids,
+                attention_mask=attention_mask,
+                pixel_values=pixel_values,
+                image_sizes=image_sizes,
+                max_new_tokens=inputs.max_tokens,
+                temperature=inputs.temperature if inputs.do_sample else None,
+                top_p=inputs.top_p if inputs.do_sample else None,
+                top_k=inputs.top_k if inputs.do_sample else None,
+                do_sample=inputs.do_sample,
+                repetition_penalty=inputs.repetition_penalty,
+                pad_token_id=self.tokenizer.pad_token_id if hasattr(self.tokenizer, 'pad_token_id') else None
+            )[0]
+            
         
         decoded_output = self.tokenizer.decode(output[len(tokenized.tokens):])
 
