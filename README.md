@@ -47,7 +47,29 @@ curl --location '<your_inference_url>' \
                 1
             ],
             "data": [
-                "What is an AI?"
+                "Give me 5 non-formal ways to say 'See you later' in French."
+            ],
+            "datatype": "BYTES"
+        },
+        {
+            "name": "image_url",
+            "optional": true,
+            "shape": [
+                1
+            ],
+            "data": [
+                "https://static.wikia.nocookie.net/essentialsdocs/images/7/70/Battle.png/revision/latest?cb=20220523172438"
+            ],
+            "datatype": "BYTES"
+        },
+        {
+            "name": "system_prompt",
+            "optional": true,
+            "shape": [
+                1
+            ],
+            "data": [
+                "You are a conversational agent that always answers straight to the point."
             ],
             "datatype": "BYTES"
         },
@@ -85,17 +107,6 @@ curl --location '<your_inference_url>' \
             "datatype": "FP64"
         },
         {
-            "name": "max_tokens",
-            "optional": true,
-            "shape": [
-                1
-            ],
-            "data": [
-                256
-            ],
-            "datatype": "INT64"
-        },
-        {
             "name": "top_k",
             "optional": true,
             "shape": [
@@ -104,7 +115,29 @@ curl --location '<your_inference_url>' \
             "data": [
                 40
             ],
-            "datatype": "INT64"
+            "datatype": "INT32"
+        },
+        {
+            "name": "max_tokens",
+            "optional": true,
+            "shape": [
+                1
+            ],
+            "data": [
+                100
+            ],
+            "datatype": "INT32"
+        },
+        {
+            "name": "do_sample",
+            "optional": true,
+            "shape": [
+                1
+            ],
+            "data": [
+                false
+            ],
+            "datatype": "BOOL"
         }
     ]
 }'
