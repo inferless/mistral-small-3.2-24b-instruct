@@ -10,4 +10,4 @@ build:
     - "accelerate==1.10.0"
     - "torch==2.7.0"
     - "torchvision==0.22.0"
-    - "mistral-common[opencv]"
+    - "opencv-python-headless==4.11.0.86"
